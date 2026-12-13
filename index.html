@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Косарева Дарья — видеомонтажёр</title>
+  <style>
+    :root {
+      --bg: #0a0a0a;
+      --bg2: #111111;
+      --text: #e8e6e3;
+      --muted: #8a8885;
+      --accent: #e6392b;
+      --line: rgba(255, 255, 255, .08);
+      --font: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 0 24px; }
+    section { padding: 110px 0; }
+    .label {
+      font-size: 12px;
+      letter-spacing: .35em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 18px;
+    }
+    h2 {
+      font-size: clamp(32px, 5vw, 56px);
+      font-weight: 800;
+      letter-spacing: -.02em;
+      line-height: 1.1;
+      margin-bottom: 48px;
+    }
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity .8s ease, transform .8s ease;
+    }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    /* Навбар */
+    nav {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      z-index: 50;
+      background: rgba(10, 10, 10, .75);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+    nav .wrap {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      height: 64px;
+    }
+    .logo { font-weight: 800; letter-spacing: .05em; }
+    .logo span { color: var(--accent); }
+    nav a {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 13px;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+      margin-left: 28px;
+      transition: color .3s;
+    }
+    nav a:hover { color: var(--text); }
+
+    /* Герой */
+    .hero {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      position: relative;
+      padding-top: 64px;
+    }
+    .hero::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(ellipse at 30% 40%, rgba(230, 57, 43, .08), transparent 55%);
+      pointer-events: none;
+    }
+    .hero h1 {
+      font-size: clamp(48px, 10vw, 120px);
+      font-weight: 900;
+      letter-spacing: -.03em;
+      line-height: 1.02;
+    }
+    .hero h1 em { font-style: normal; color: var(--accent); }
+    .hero p {
+      color: var(--muted);
+      max-width: 520px;
+      margin: 28px 0 40px;
+      font-size: 18px;
+    }
+    .btn {
+      display: inline-block;
+      padding: 16px 40px;
+      border: 1px solid var(--accent);
+      color: var(--text);
+      text-decoration: none;
+      font-size: 13px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      transition: .35s;
+    }
+    .btn:hover { background: var(--accent); color: #fff; }
+
+    /* Портфолио */
+    .filters {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 40px;
+    }
+    .filters button {
+      background: none;
+      border: 1px solid var(--line);
+      color: var(--muted);
+      padding: 10px 20px;
+      font-size: 12px;
+      letter-spacing: .15em;
+      text-transform: uppercase;
+      cursor: pointer;
+      font-family: var(--font);
+      transition: .3s;
+    }
+    .filters button:hover { color: var(--text); border-color: var(--muted); }
+    .filters button.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .card {
+      position: relative;
+      aspect-ratio: 16/10;
+      background: var(--bg2);
+      border: 1px solid var(--line);
+      cursor: pointer;
+      overflow: hidden;
+      transition: border-color .4s, transform .4s;
+    }
+.card:hover { border-color: var(--accent); transform: translateY(-4px); }
+    .card .thumb {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #161616, #0d0d0d);
+    }
+    .card .thumb svg {
+      width: 52px; height: 52px;
+      opacity: .25;
+      transition: .4s;
+    }
+    .card:hover .thumb svg { opacity: .7; transform: scale(1.15); }
+    .card .info {
+      position: absolute;
+      left: 0; right: 0; bottom: 0;
+      padding: 20px;
+      background: linear-gradient(transparent, rgba(0, 0, 0, .85));
+    }
+    .card .cat {
+      font-size: 10px;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .card h3 { font-size: 19px; margin-top: 6px; }
+    .card .play {
+      position: absolute;
+      top: 16px; right: 16px;
+      width: 44px; height: 44px;
+      border: 1px solid rgba(255, 255, 255, .3);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      opacity: 0;
+      transition: .35s;
+    }
+    .card:hover .play { opacity: 1; }
+    .card .play svg { width: 16px; height: 16px; fill: #fff; margin-left: 2px; }
+
+    /* Услуги */
+    .services {
+      background: var(--bg2);
+      border-top: 1px solid var(--line);
+      border-bottom: 1px solid var(--line);
+    }
+    .svc { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .svc .item {
+      border: 1px solid var(--line);
+      padding: 32px 28px;
+      transition: border-color .4s;
+    }
+    .svc .item:hover { border-color: var(--accent); }
+    .svc .item b {
+      display: block;
+      font-size: 17px;
+      margin-bottom: 8px;
+    }
+    .svc .item span { color: var(--muted); font-size: 14px; }
+
+    /* О себе */
+    .about {
+      display: grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap: 60px;
+      align-items: start;
+    }
+    .about p { color: var(--muted); margin-bottom: 18px; }
+    .skills { border-left: 2px solid var(--accent); padding-left: 28px; }
+    .skills h3 {
+      font-size: 15px;
+      letter-spacing: .2em;
+      text-transform: uppercase;
+      margin-bottom: 20px;
+      color: var(--accent);
+    }
+    .skills li {
+      list-style: none;
+      color: var(--muted);
+      padding: 10px 0;
+      border-bottom: 1px solid var(--line);
+      font-size: 15px;
+    }
+
+    /* Контакты */
+    .contacts { text-align: center; }
+    .contacts .big {
+      font-size: clamp(28px, 5vw, 52px);
+      font-weight: 800;
+      letter-spacing: -.02em;
+      margin-bottom: 36px;
+    }
+    .contacts a {
+      display: block;
+      color: var(--text);
+      text-decoration: none;
+      font-size: clamp(18px, 2.5vw, 26px);
+      padding: 8px 0;
+      transition: color .3s;
+    }
+    .contacts a:hover { color: var(--accent); }
+    .contacts .mail { color: var(--muted); }
+    footer {
+      border-top: 1px solid var(--line);
+      padding: 32px 0;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+
+    /* Лайтбокс */
+    .lightbox {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, .94);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      opacity: 0;
+      transition: opacity .4s;
+    }
+    .lightbox.open { display: flex; opacity: 1; }
+    .lightbox .frame {
+      width: min(92vw, 1400px);
+      aspect-ratio: 16/9;
+      background: #000;
+      box-shadow: 0 0 80px rgba(230, 57, 43, .15);
+    }
+    .lightbox iframe { width: 100%; height: 100%; border: 0; }
+    .lightbox .meta { margin-top: 20px; text-align: center; }
+    .lightbox .meta .cat {
+      font-size: 11px;
+      letter-spacing: .3em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .lightbox .meta h3 { font-size: 22px; margin-top: 6px; }
+    .close {
+      position: absolute;
+      top: 24px; right: 28px;
+      background: none;
+border: 0;
+      color: #fff;
+      font-size: 34px;
+      cursor: pointer;
+      line-height: 1;
+      transition: color .3s;
+    }
+    .close:hover { color: var(--accent); }
+
+    /* Адаптив */
+    @media (max-width: 900px) {
+      .grid, .svc { grid-template-columns: repeat(2, 1fr); }
+      .about { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      section { padding: 70px 0; }
+      .grid, .svc { grid-template-columns: 1fr; }
+      nav a { margin-left: 16px; font-size: 11px; }
+      .btn { display: block; margin-top: 20px; width: 100%; text-align: center; }
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <div class="wrap">
+      <div class="logo">КОСАРЕВА<span>.</span></div>
+      <div>
+        <a href="#portfolio">Портфолио</a>
+        <a href="#services">Услуги</a>
+        <a href="#about">О себе</a>
+        <a href="#contacts">Контакты</a>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ГЕРОЙ -->
+  <header class="hero">
+    <div class="wrap">
+      <div class="label reveal">Видеомонтажёр · DaVinci Resolve</div>
+      <h1 class="reveal">Косарева<br><em>Дарья</em></h1>
+      <p class="reveal">Превращаю необработанный материал в визуальные истории, которые запоминаются. Ритм, цвет, звук — всё работает на одну цель: удержать зрителя.</p>
+      <a href="#portfolio" class="btn reveal">Посмотреть работы</a>
+    </div>
+  </header>
+
+  <!-- ПОРТФОЛИО -->
+  <section id="portfolio">
+    <div class="wrap">
+      <div class="label reveal">Портфолио</div>
+      <h2 class="reveal">Работы</h2>
+      <div class="filters reveal" id="filters"></div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <!-- УСЛУГИ -->
+  <section class="services" id="services">
+    <div class="wrap">
+      <div class="label reveal">Услуги</div>
+      <h2 class="reveal">Чем я могу быть полезна</h2>
+      <div class="svc">
+        <div class="item reveal"><b>Монтаж рекламных роликов</b><span>Динамичная раскадровка, ритм, удержание внимания зрителя с первых секунд.</span></div>
+        <div class="item reveal"><b>Художественный фильм</b><span>Монтаж короткометражных и полнометражных картин: драматургия, темп, эмоция.</span></div>
+        <div class="item reveal"><b>Цветокоррекция</b><span>Единый визуальный стиль кадра, работа с тоном, светом и настроением сцены.</span></div>
+        <div class="item reveal"><b>Звуковой дизайн</b><span>Сведение звука, шумы, музыка — звук, который поддерживает картинку.</span></div>
+        <div class="item reveal"><b>Видео-визитки и интервью</b><span>Материалы для актёров и проектов: от организации исходников до финального экспорта.</span></div>
+        <div class="item reveal"><b>Ведение соцсетей</b><span>Контент и оформление сообществ проекта — от идеи поста до публикации.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- О СЕБЕ -->
+  <section id="about">
+    <div class="wrap about">
+      <div>
+        <div class="label reveal">О себе</div>
+        <h2 class="reveal">Монтаж — это<br>сторителлинг</h2>
+        <p class="reveal">Я — опытный и творческий монтажёр с подтверждённым умением превращать необработанный материал в захватывающие и запоминающиеся визуальные истории. Глубоко понимаю повествовательные структуры, ритм и темп и владею всеми аспектами постпродакшена — от организации материала до финального экспорта.</p>
+        <p class="reveal">Мой опыт включает успешное руководство монтажными проектами разной сложности: документальными фильмами, рекламными роликами, корпоративными видео и онлайн-контентом. Стремлюсь усилить эмоциональное воздействие и сделать сообщение более понятным.</p>
+        <p class="reveal">В Мастерской театрального и киноискусства «Т.Точка» моя работа включала разные аспекты: ведение сообщества мастерской во ВКонтакте, монтаж короткометражных и полнометражных художественных фильмов, видео-историй о прошедших занятиях, интервью и актёрских видео-визиток.</p>
+      </div>
+      <div class="skills reveal">
+        <h3>Навыки</h3>
+        <ul>
+<li>DaVinci Resolve — монтаж, цвет, звук</li>
+          <li>Цветокоррекция и грейдинг</li>
+          <li>Звуковой дизайн и сведение</li>
+          <li>Динамичные переходы и VFX</li>
+          <li>Работа с нарративом и ритмом</li>
+          <li>Ведение сообщества ВКонтакте</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- КОНТАКТЫ -->
+  <section class="contacts" id="contacts">
+    <div class="wrap">
+      <div class="label reveal">Контакты</div>
+      <div class="big reveal">Давайте создадим<br>что-то запоминающееся</div>
+      <a class="reveal" href="tel:+79782923451">+7 978 292-34-51</a>
+      <a class="reveal mail" href="mailto:daria.kosareva28@gmail.com">daria.kosareva28@gmail.com</a>
+    </div>
+  </section>
+
+  <footer>© 2026 Косарева Дарья · Видеомонтажёр</footer>
+
+  <!-- ЛАЙТБОКС -->
+  <div class="lightbox" id="lightbox">
+    <button class="close" id="closeBtn" aria-label="Закрыть">&times;</button>
+    <div class="frame"><iframe id="player" allow="autoplay; fullscreen; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>
+    <div class="meta">
+      <div class="cat" id="lbCat"></div>
+      <h3 id="lbTitle"></h3>
+    </div>
+  </div>
+<script>
+  // ---------- МАССИВ ПРОЕКТОВ ----------
+  const PROJECTS = [
+    { title: "Актёрская визитка",             cat: "Актёрская визитка", src: "work1.mp4" },
+    { title: "Отрывок из короткого метра",    cat: "Короткий метр",     src: "work2.mp4" },
+    { title: "Титры полного метра",           cat: "Полнометражный",    src: "work3.mp4" },
+    { title: "Памятка",                       cat: "Памятка",           src: "work4.mp4" },
+    { title: "Рекламный ролик",               cat: "Реклама",           src: "work5.mp4" },
+  ];
+
+  const grid = document.getElementById('grid');
+  const filtersBox = document.getElementById('filters');
+  const cats = ['Все работы', ...new Set(PROJECTS.map(p => p.cat))];
+
+  // ---------- Кнопки фильтров ----------
+  cats.forEach((c, i) => {
+    const b = document.createElement('button');
+    b.textContent = c;
+    if (i === 0) b.classList.add('active');
+    b.onclick = () => {
+      filtersBox.querySelectorAll('button').forEach(x => x.classList.remove('active'));
+      b.classList.add('active');
+      render(c);
+    };
+    filtersBox.appendChild(b);
+  });
+
+  // ---------- Карточки ----------
+  function render(cat) {
+    grid.innerHTML = '';
+    PROJECTS.filter(p => cat === 'Все работы' || p.cat === cat).forEach((p, i) => {
+      const card = document.createElement('div');
+      card.className = 'card reveal';
+      card.style.transitionDelay = (i * 0.06) + 's';
+      card.innerHTML = `
+        <div class="thumb">
+          <svg viewBox="0 0 24 24" fill="#fff"><path d="M8 5v14l11-7z"/></svg>
+        </div>
+        <div class="play"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+        <div class="info">
+          <div class="cat">${p.cat}</div>
+          <h3>${p.title}</h3>
+        </div>`;
+      card.onclick = () => openLightbox(p);
+      grid.appendChild(card);
+    });
+    observeReveals();
+  }
+
+  // ---------- Лайтбокс ----------
+  const lb = document.getElementById('lightbox');
+  const frame = document.querySelector('.lightbox .frame');
+
+  function openLightbox(p) {
+    frame.innerHTML = `<video src="${p.src}" controls autoplay playsinline></video>`;
+    document.getElementById('lbCat').textContent = p.cat;
+    document.getElementById('lbTitle').textContent = p.title;
+    lb.classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeLightbox() {
+    lb.classList.remove('open');
+    frame.innerHTML = '';
+    document.body.style.overflow = '';
+  }
+
+  document.getElementById('closeBtn').onclick = closeLightbox;
+  lb.addEventListener('click', e => { if (e.target === lb) closeLightbox(); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeLightbox(); });
+
+  // ---------- Анимация появления ----------
+  const io = new IntersectionObserver(entries => {
+    entries.forEach(en => { if (en.isIntersecting) en.target.classList.add('visible'); });
+  }, { threshold: 0.12 });
+
+  function observeReveals() {
+    document.querySelectorAll('.reveal:not(.visible)').forEach(el => io.observe(el));
+  }
+
+  render('Все работы');
+</script>
+ </body>
+</html>
+
+
